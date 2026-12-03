@@ -32,7 +32,7 @@ export function createWorld(seed) {
     car.progress = -back;
     // Rivals hold a line across the track and run at slightly different paces.
     car.aiOffset = driver.ai ? (i - 1.5) * 7 : 0;
-    car.aiPace = driver.ai ? 0.97 + random.next() * 0.05 : 1;
+    car.aiPace = driver.ai ? 1.0 + random.next() * 0.04 : 1;
     cars.push(car);
   });
   return {

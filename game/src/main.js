@@ -23,6 +23,8 @@ const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
 const world = createWorld(seed);
+// Test handle: lets automated play-tests read race state (phase, laps, positions).
+window.__world = world;
 const renderer = createRenderer(canvas);
 const audio = createAudio();
 

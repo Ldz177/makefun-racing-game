@@ -32,16 +32,10 @@ export function createCar(driver, x, y, angle) {
 /** Advance one car a fixed step. `control` is { throttle 0..1, brake 0..1, steer -1..1 }. */
 export function stepCar(car, control, track, dt) {
   const wasOff = car.offTrack;
+  const px = car.x;
+  const py = car.y;
   const near = track.nearest(car.x, car.y, car.sample);
-  // Progress advances by the samples travelled, wrapped so crossing the start line
-  // keeps counting forward and reversing counts back; a wild jump (a shortcut across
-  // the infield) is ignored, so laps only count for driving the circuit.
-  let delta = near.index - car.sample;
-  if (delta > track.count / 2) delta -= track.count;
-  if (delta < -track.count / 2) delta += track.count;
-  if (Math.abs(delta) > 12) delta = 0;
   car.sample = near.index;
-  car.progress += delta * track.ds;
   car.offTrack = near.dist > TRACK.halfWidth;
   if (car.offTrack && !wasOff) car.scrape = Math.max(car.scrape, 0.4);
 
@@ -103,6 +97,14 @@ export function stepCar(car, control, track, dt) {
     car.speed *= 1 - CAR.wallBounce;
     car.scrape = 1;
   }
+  // Progress counts only the metres actually travelled along the track: the
+  // displacement this step projected onto the centreline tangent at the car's
+  // new position. Cutting a corner chord across the infield moves sideways to
+  // the track, so it banks almost no progress; reversing counts back. (The old
+  // code counted nearest-sample jumps, which let a shortcut teleport laps ahead.)
+  const t = track.tangent[after.index];
+  car.progress += (car.x - px) * t[0] + (car.y - py) * t[1];
+  car.sample = after.index;
   if (car.scrape > 0) car.scrape = Math.max(0, car.scrape - dt * 2.5);
   return near;
 }
@@ -116,12 +118,15 @@ export function aiControl(car, track, cars, dt) {
   const lookAhead = 26 + Math.abs(car.speed) * 0.9;
   const ahead = track.pointAt(car.sample, lookAhead);
   // Slow for the sharpest bend in the next stretch, sooner when already fast.
+  // The constant is the lateral acceleration the line can carry: the racing
+  // line through a bend is far wider than the centreline's local kink, so the
+  // raw centreline curvature would brake far too early.
   let worst = 0;
   for (let d = 10; d <= 110; d += 10) {
     worst = Math.max(worst, Math.abs(track.pointAt(car.sample, d).curve));
   }
-  const cornerSpeed = worst > 0.0001 ? Math.min(CAR.maxSpeed, Math.sqrt(14 / worst)) : CAR.maxSpeed;
-  const target = Math.min(cornerSpeed, CAR.maxSpeed * (0.92 + car.aiOffset * 0.02));
+  const cornerSpeed = worst > 0.0001 ? Math.min(CAR.maxSpeed, Math.sqrt(30 / worst)) : CAR.maxSpeed;
+  const target = Math.min(cornerSpeed, CAR.maxSpeed * (0.98 + car.aiOffset * 0.015));
   car.aiTargetSpeed = target;
 
   const tx = ahead.x + -Math.sin(ahead.angle) * car.aiOffset;

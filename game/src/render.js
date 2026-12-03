@@ -138,11 +138,13 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       ctx.ellipse(tree.x + 3, tree.y + 4, tree.r, tree.r * 0.7, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = COLORS.treeDark;
+      // A few trees turn autumn-orange in the sunset light; the rest stay green.
+      const tone = tree.tone ?? 0;
+      ctx.fillStyle = tone > 0.82 ? '#7a4a22' : COLORS.treeDark;
       ctx.beginPath();
       ctx.arc(tree.x, tree.y, tree.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = COLORS.tree;
+      ctx.fillStyle = tone > 0.82 ? '#b5762e' : COLORS.tree;
       ctx.beginPath();
       ctx.arc(tree.x - tree.r * 0.2, tree.y - tree.r * 0.2, tree.r * 0.65, 0, Math.PI * 2);
       ctx.fill();
@@ -514,9 +516,15 @@ export function createRenderer(canvas) {
       camX = (b.minX + b.maxX) / 2;
       camY = (b.minY + b.maxY) / 2 - 20;
     } else {
-      camScale = 1.85;
-      camX = player.x;
-      camY = player.y;
+      // Closer than before so the cars read clearly, and the camera leans ahead
+      // of the player along its velocity, so the road ahead is visible sooner.
+      camScale = 2.0;
+      let lx = Math.cos(player.angle) * player.speed * 0.35;
+      let ly = Math.sin(player.angle) * player.speed * 0.35;
+      const ll = Math.hypot(lx, ly);
+      if (ll > 22) { lx *= 22 / ll; ly *= 22 / ll; }
+      camX = player.x + lx;
+      camY = player.y + ly;
     }
     const ox = VIEW.width / 2 - camX * camScale;
     const oy = VIEW.height / 2 - camY * camScale;
@@ -564,6 +572,13 @@ export function createRenderer(canvas) {
     for (const car of ordered) drawCar(car, car === player);
     drawSparks(world);
     ctx.restore();
+
+    // Warm sunset vignette over the world (under the HUD, so the panels stay crisp).
+    const vg = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, Math.min(VIEW.width, VIEW.height) * 0.42, VIEW.width / 2, VIEW.height / 2, Math.max(VIEW.width, VIEW.height) * 0.75);
+    vg.addColorStop(0, 'rgba(255, 170, 60, 0)');
+    vg.addColorStop(1, 'rgba(255, 140, 40, 0.16)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 
     // Screen space HUD.
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);

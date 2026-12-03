@@ -13,12 +13,18 @@ function autopilot(world, seconds, audio) {
   const steps = Math.round(seconds / SAMPLE);
   for (let i = 0; i < steps; i += 1) {
     world.raceMs += SAMPLE * 1000;
+    // Centre banners (LAP 2, FINAL LAP) fade on the same clock as in a real race;
+    // without this they would sit on the staged frame forever.
+    if (world.messageMs > 0) world.messageMs -= SAMPLE * 1000;
     const player = world.player;
     const ctl = aiControl(player, world.track, world.cars, SAMPLE);
     stepCar(player, ctl, world.track, SAMPLE);
     for (const car of world.cars) {
       if (car === player) continue;
-      stepCar(car, aiControl(car, world.track, world.cars, SAMPLE), world.track, SAMPLE);
+      const ctl = aiControl(car, world.track, world.cars, SAMPLE);
+      // Same pace cap as a real race: rivals lift off past their target speed.
+      if (car.speed > car.aiTargetSpeed * (car.aiPace ?? 1)) ctl.throttle = 0;
+      stepCar(car, ctl, world.track, SAMPLE);
     }
     world.bumpCars();
     world.updateLaps();
