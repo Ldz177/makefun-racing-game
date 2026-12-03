@@ -89,7 +89,7 @@ export function createTrack(random) {
     const dist = TRACK.halfWidth + 26 + random.next() * 90;
     const x = p[0] + nx * side * dist + random.range(-14, 14);
     const y = p[1] + ny * side * dist + random.range(-14, 14);
-    if (x > 20 && x < 1020 && y > 20 && y < 680) trees.push({ x, y, r: 9 + random.next() * 7 });
+    if (x > 20 && x < 1020 && y > 20 && y < 680) trees.push({ x, y, r: 9 + random.next() * 7, tone: random.next() });
     if (Math.abs(curvature[i]) > 0.0045 && random.next() < 0.5) {
       const s = curvature[i] > 0 ? 1 : -1;
       tyres.push({ x: p[0] + nx * s * (TRACK.halfWidth + 6), y: p[1] + ny * s * (TRACK.halfWidth + 6) });
