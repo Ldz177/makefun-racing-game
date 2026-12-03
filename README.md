@@ -27,6 +27,13 @@ Ridge circuit for 3 laps against three AI rivals (Azure, Goldie, Violet).
   speed, skid hiss, countdown beeps and a finish fanfare. No audio files.
 - **Finish:** a results table with every car's time when you take the flag,
   and your best race saved in the browser.
+- **Fair laps:** lap progress counts only the metres actually driven along
+  the circuit, so cutting a corner chord across the infield banks nothing —
+  a shortcut cannot teleport you ahead. The rivals run at real racing pace,
+  so a clean 3-lap win is a fight, not a procession.
+- **Camera:** follows the player with a look-ahead along its velocity, so the
+  road ahead is visible sooner; the sunset vignette and autumn trees give the
+  ridge its late-afternoon light.
 
 ## Play it
 
